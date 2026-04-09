@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>GAME BENDA DI RUMAH | LCN Palembang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-glow: radial-gradient(circle at 10% 30%, #f8f9fc, #eef2f5);
+            --card: #ffffffdd;
+            --primary: #2c3e4e;
+            --gold: #c9a03d;
+            --accent: #b87333;
+            --soft: #d9c8a9;
+            --timer-bg: #e9ecef;
+            --timer-fill: #2c7a4d;
+            --wrong: #c7362b;
+            --correct: #2b7a4b;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            background: var(--bg-glow);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 12px 40px;
+        }
+
+        /* modal nama */
+        .modal-nama {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: 0.2s;
+        }
+        .modal-card {
+            background: white;
+            max-width: 340px;
+            width: 85%;
+            border-radius: 56px;
+            padding: 32px 24px 40px;
+            text-align: center;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(201, 160, 61, 0.3);
+        }
+        .modal-card h2 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .modal-card p {
+            color: #5b6e82;
+            margin-bottom: 24px;
+        }
+        .modal-card input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1rem;
+            border-radius: 60px;
+            border: 1.5px solid #ddd;
+            outline: none;
+            text-align: center;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+        .modal-card input:focus {
+            border-color: var(--gold);
+        }
+        .btn-start {
+            background: var(--gold);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #2c3e4e;
+            width: 100%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-start:active { transform: scale(0.97); }
+
+        /* header game */
+        .game-header {
+            background: var(--primary);
+            width: 100%;
+            border-radius: 0 0 32px 32px;
+            padding: 18px 20px 14px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .game-header h1 {
+            font-size: 1.9rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+        .player-name {
+            font-size: 0.85rem;
+            background: #ffffff30;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 60px;
+            margin-top: 6px;
+        }
+
+        /* tab bar */
+        .tab-wrapper {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+        .tab-bar {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            background: rgba(255,255,240,0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 6px;
+            gap: 6px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: 50px;
+            background: transparent;
+            color: #2c3e4e;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .tab.active {
+            background: var(--gold);
+            color: white;
+            box-shadow: 0 4px 10px rgba(201,160,61,0.3);
+        }
+
+        /* quiz panel */
+        .quiz-panel {
+            background: rgba(255,255,250,0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 20px 18px 28px;
+            max-width: 580px;
+            width: 100%;
+            margin: 8px auto;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+        }
+
+        /* timer */
+        .timer-area {
+            margin-bottom: 20px;
+        }
+        .timer-bar {
+            background: var(--timer-bg);
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .timer-progress {
+            width: 100%;
+            height: 100%;
+            background: var(--timer-fill);
+            border-radius: 20px;
+            transition: width 0.1s linear;
+        }
+        .timer-text {
+            text-align: right;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #4a627a;
+            margin-top: 5px;
+        }
+
+        .progress-badge {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .hanzi-card {
+            background: #ffffff;
+            border-radius: 42px;
+            padding: 28px 16px;
+            text-align: center;
+            margin: 12px 0 20px;
+            box-shadow: inset 0 1px 4px #0001, 0 12px 20px -12px rgba(0,0,0,0.1);
+        }
+        .hanzi-display {
+            font-family: 'SimSun', 'Noto Serif SC', 'Times New Roman', serif;
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 4px;
+        }
+        .pinyin-small {
+            font-size: 1.2rem;
+            background: #faf3e0;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 60px;
+            color: var(--accent);
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .option-btn {
+            background: #f4f7fc;
+            border: 1px solid #dee4ec;
+            padding: 12px 8px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f2e3c;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .option-btn:active { transform: scale(0.96); background: #e9edf2; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.6; }
+
+        .reset-level-btn {
+            background: none;
+            border: 1.5px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 24px;
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        /* laporan akhir */
+        .report-card {
+            background: #eef3e9;
+            border-radius: 44px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 16px;
+        }
+        .report-card h3 {
+            color: var(--correct);
+            font-size: 1.6rem;
+        }
+        .btn-newgame {
+            background: var(--gold);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            margin-top: 20px;
+            color: #6c7a89;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- MODAL NAMA PEMain -->
+<div id="nameModal" class="modal-nama">
+    <div class="modal-card">
+        <h2>🎮 GAME BENDA DIRUMAH</h2>
+        <p>Masukkan nama pemain</p>
+        <input type="text" id="playerNameInput" placeholder="Nama kamu..." maxlength="20" autocomplete="off">
+        <button class="btn-start" id="startGameBtn">✨ Mulai Petualangan ✨</button>
+    </div>
+</div>
+
+<!-- MAIN GAME (awal tersembunyi) -->
+<div id="gameApp" style="display: none;">
+    <div class="game-header">
+        <h1>🏮 GAME BENDA DIRUMAH</h1>
+        <div class="player-name" id="displayPlayerName">Pemain: -</div>
+    </div>
+
+    <div class="tab-wrapper">
+        <div class="tab-bar" id="tabBar">
+            <div class="tab active" data-room="ruang_tamu">🛋️ Ruang Tamu</div>
+            <div class="tab" data-room="dapur">🍳 Dapur</div>
+            <div class="tab" data-room="kamar_tidur">🛏️ Kamar Tidur</div>
+            <div class="tab" data-room="kamar_mandi">🚿 Kamar Mandi</div>
+            <div class="tab" data-room="ruang_kerja">💼 Ruang Kerja</div>
+        </div>
+    </div>
+
+    <div class="quiz-panel" id="quizPanel">
+        <div class="timer-area">
+            <div class="timer-bar"><div class="timer-progress" id="timerProgress" style="width: 100%;"></div></div>
+            <div class="timer-text">⏱️ <span id="timerSeconds">10</span> detik tersisa</div>
+        </div>
+        <div class="progress-badge">
+            <span id="progressText">Soal 1 / 0</span>
+            <button id="manualResetBtn" class="reset-level-btn" style="background: none; margin-top:0;">🔄 Ulang Level</button>
+        </div>
+
+        <div id="questionArea">
+            <div class="hanzi-card">
+                <div class="hanzi-display" id="hanziQuestion">客厅</div>
+                <div class="pinyin-small" id="pinyinQuestion">kètīng</div>
+            </div>
+            <div class="options-grid" id="optionsContainer"></div>
+        </div>
+        <div id="completeMessage" style="display: none;"></div>
+    </div>
+    <footer>✨ Pilih arti yang tepat — Salah atau habis waktu = mulai ulang level ✨</footer>
+</div>
+
+<script>
+    // ======================= DATA KOSAKATA (SAMA DENGAN FILE) ========================
+    const allData = {
+        ruang_tamu: [
+            {h: "客厅", p: "kètīng", m: "Ruang tamu"}, {h: "沙发", p: "shāfā", m: "Sofa"}, {h: "茶几", p: "chájī", m: "Meja kopi"},
+            {h: "电视", p: "diànshì", m: "Televisi"}, {h: "电视柜", p: "diànshì guì", m: "Lemari TV"}, {h: "遥控器", p: "yáokòngqì", m: "Remote control"},
+            {h: "灯", p: "dēng", m: "Lampu"}, {h: "吊灯", p: "diàodēng", m: "Lampu gantung / hias"}, {h: "落地灯", p: "luòdìdēng", m: "Lampu berdiri"},
+            {h: "墙灯", p: "qiángdēng", m: "Lampu dinding"}, {h: "窗帘", p: "chuānglián", m: "Tirai / Gorden"}, {h: "窗户", p: "chuānghu", m: "Jendela"},
+            {h: "画", p: "huà", m: "Lukisan"}, {h: "挂钟", p: "guàzhōng", m: "Jam dinding"}, {h: "花瓶", p: "huāpíng", m: "Vas"},
+            {h: "植物", p: "zhíwù", m: "Tanaman"}, {h: "音响", p: "yīnxiǎng", m: "Speaker"}, {h: "空调", p: "kòngtiáo", m: "AC"},
+            {h: "桌子", p: "zhuōzi", m: "Meja"}, {h: "椅子", p: "yǐzi", m: "Kursi"}, {h: "靠垫", p: "kàodiàn", m: "Bantal sofa"},
+            {h: "相框", p: "xiàngkuàng", m: "Bingkai foto"}, {h: "相片", p: "xiàngpiàn", m: "Foto"}, {h: "地板", p: "dìbǎn", m: "Lantai"},
+            {h: "门铃", p: "ménlíng", m: "Bel pintu"}, {h: "鞋柜", p: "xiéguì", m: "Lemari sepatu"}, {h: "镜子", p: "jìngzi", m: "Cermin"},
+            {h: "电话", p: "diànhuà", m: "Telepon"}, {h: "烟灰缸", p: "yānhuīgāng", m: "Asbak"}, {h: "杯子", p: "bēizi", m: "Gelas"},
+            {h: "地毯", p: "dìtǎn", m: "Karpet"}, {h: "路由器", p: "lùyóuqì", m: "Router Wi-Fi"}, {h: "拖鞋", p: "tuōxié", m: "Sandal rumah"},
+            {h: "电扇", p: "diànshàn", m: "Kipas angin"}, {h: "空气净化器", p: "kōngqì jìnghuàqì", m: "Pemurni udara"}, {h: "吸尘器", p: "xīchénqì", m: "Penghisap debu"}
+        ],
+        dapur: [
+            {h: "厨房", p: "chúfáng", m: "Dapur"}, {h: "炉灶", p: "lúzào", m: "Kompor (umum)"}, {h: "燃气灶", p: "ránqì zào", m: "Kompor gas"},
+            {h: "电磁炉", p: "diàncí lú", m: "Kompor induksi"}, {h: "抽油烟机", p: "chōuyóuyānjī", m: "Penghisap asap"}, {h: "烤箱", p: "kǎoxiāng", m: "Oven"},
+            {h: "微波炉", p: "wēibōlú", m: "Microwave"}, {h: "电饭锅", p: "diànfànguō", m: "Penanak nasi"}, {h: "洗碗机", p: "xǐwǎnjī", m: "Mesin cuci piring"},
+            {h: "冰箱", p: "bīngxiāng", m: "Kulkas"}, {h: "水龙头", p: "shuǐlóngtóu", m: "Keran air"}, {h: "锅", p: "guō", m: "Panci"},
+            {h: "炒锅", p: "chǎoguō", m: "Wajan"}, {h: "碗", p: "wǎn", m: "Mangkuk"}, {h: "盘子", p: "pánzi", m: "Piring"},
+            {h: "筷子", p: "kuàizi", m: "Sumpit"}, {h: "勺子", p: "sháozi", m: "Sendok"}, {h: "叉子", p: "chāzi", m: "Garpu"},
+            {h: "刀", p: "dāo", m: "Pisau"}, {h: "砧板", p: "zhēnbǎn", m: "Talenan"}, {h: "垃圾桶", p: "lājītǒng", m: "Tempat sampah"},
+            {h: "饮水机", p: "yǐnshuǐjī", m: "Dispenser"}, {h: "咖啡机", p: "kāifēijī", m: "Mesin kopi"}, {h: "餐桌", p: "cānzhuō", m: "Meja makan"}
+        ],
+        kamar_tidur: [
+            {h: "卧室", p: "wòshì", m: "Kamar tidur"}, {h: "床", p: "chuáng", m: "Tempat tidur"}, {h: "床垫", p: "chuángdiàn", m: "Matras"},
+            {h: "枕头", p: "zhěntou", m: "Bantal"}, {h: "被子", p: "bèizi", m: "Selimut"}, {h: "衣柜", p: "yīguì", m: "Lemari pakaian"},
+            {h: "衣架", p: "yījià", m: "Gantungan baju"}, {h: "梳妆台", p: "shūzhuāngtái", m: "Meja rias"}, {h: "镜子", p: "jìngzi", m: "Cermin"},
+            {h: "床头柜", p: "chuángtóuguì", m: "Nakas"}, {h: "床头灯", p: "chuángtóudēng", m: "Lampu tidur"}, {h: "闹钟", p: "nàozhōng", m: "Jam weker"}
+        ],
+        kamar_mandi: [
+            {h: "浴室", p: "yùshì", m: "Kamar mandi"}, {h: "马桶", p: "mǎtǒng", m: "Kloset"}, {h: "洗脸盆", p: "xǐliǎnpén", m: "Wastafel"},
+            {h: "水龙头", p: "shuǐlóngtóu", m: "Keran"}, {h: "浴缸", p: "yùgāng", m: "Bak mandi"}, {h: "花洒", p: "huāsǎ", m: "Shower"},
+            {h: "毛巾", p: "máojīn", m: "Handuk"}, {h: "牙刷", p: "yáshuā", m: "Sikat gigi"}, {h: "吹风机", p: "chuīfēngjī", m: "Pengering rambut"},
+            {h: "洗衣机", p: "xǐyījī", m: "Mesin cuci"}
+        ],
+        ruang_kerja: [
+            {h: "书房", p: "shūfáng", m: "Ruang kerja"}, {h: "书桌", p: "shūzhuō", m: "Meja tulis"}, {h: "椅子", p: "yǐzi", m: "Kursi"},
+            {h: "电脑", p: "diànnǎo", m: "Komputer"}, {h: "键盘", p: "jiànpán", m: "Keyboard"}, {h: "鼠标", p: "shǔbiāo", m: "Mouse"},
+            {h: "打印机", p: "dǎyìnjī", m: "Printer"}, {h: "台灯", p: "táidēng", m: "Lampu meja"}, {h: "笔", p: "bǐ", m: "Pena"},
+            {h: "笔记本", p: "bǐjìběn", m: "Buku catatan"}, {h: "剪刀", p: "jiǎndāo", m: "Gunting"}, {h: "计算器", p: "jìsuànqì", m: "Kalkulator"}
+        ]
+    };
+
+    // ======================= GLOBAL STATE ========================
+    let currentRoom = "ruang_tamu";
+    let currentQuestions = [];          // array objek {h,p,m} sudah diacak
+    let currentIndex = 0;
+    let totalQuestions = 0;
+    let correctCount = 0;               // jumlah jawaban benar (hanya dihitung saat menjawab benar & lanjut)
+    let timerInterval = null;
+    let timeLeft = 10;
+    let canAnswer = true;
+    let gameActive = true;
+    let playerName = "";
+
+    // DOM elements
+    const gameAppDiv = document.getElementById("gameApp");
+    const nameModal = document.getElementById("nameModal");
+    const playerNameSpan = document.getElementById("displayPlayerName");
+    const hanziEl = document.getElementById("hanziQuestion");
+    const pinyinEl = document.getElementById("pinyinQuestion");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const progressTextSpan = document.getElementById("progressText");
+    const completeDiv = document.getElementById("completeMessage");
+    const quizAreaDiv = document.getElementById("questionArea");
+    const timerProgress = document.getElementById("timerProgress");
+    const timerSecondsSpan = document.getElementById("timerSeconds");
+    const manualResetBtn = document.getElementById("manualResetBtn");
+
+    // Helper: stop timer
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    // Memulai timer untuk soal saat ini
+    function startTimer() {
+        stopTimer();
+        if (!gameActive) return;
+        timeLeft = 10;
+        updateTimerUI(10);
+        timerInterval = setInterval(() => {
+            if (!gameActive || !canAnswer) return;
+            if (timeLeft <= 1) {
+                // TIME OUT => salah, reset level
+                if (canAnswer) {
+                    stopTimer();
+                    handleTimeout();
+                }
+            } else {
+                timeLeft--;
+                updateTimerUI(timeLeft);
+            }
+        }, 1000);
+    }
+
+    function updateTimerUI(seconds) {
+        timerSecondsSpan.innerText = seconds;
+        const percent = (seconds / 10) * 100;
+        timerProgress.style.width = `${percent}%`;
+        if (seconds <= 3) timerProgress.style.backgroundColor = "#e67e22";
+        else timerProgress.style.backgroundColor = "#2c7a4d";
+    }
+
+    // Timeout => reset level (salah)
+    function handleTimeout() {
+        if (!canAnswer) return;
+        canAnswer = false;
+        stopTimer();
+        // tampilkan notifikasi singkat (pakai alert style? lebih halus)
+        showFloatingMessage("⏰ WAKTU HABIS! Level dimulai ulang...", true);
+        setTimeout(() => {
+            resetCurrentLevel(true); // true = karena kesalahan/timeout
+            canAnswer = true;
+        }, 800);
+    }
+
+    function showFloatingMessage(msg, isError) {
+        // membuat toast sederhana
+        let toast = document.createElement("div");
+        toast.innerText = msg;
+        toast.style.position = "fixed";
+        toast.style.bottom = "30px";
+        toast.style.left = "50%";
+        toast.style.transform = "translateX(-50%)";
+        toast.style.backgroundColor = isError ? "#c7362b" : "#2c7a4b";
+        toast.style.color = "white";
+        toast.style.padding = "10px 20px";
+        toast.style.borderRadius = "50px";
+        toast.style.fontWeight = "bold";
+        toast.style.zIndex = "999";
+        toast.style.boxShadow = "0 4px 12px black";
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1500);
+    }
+
+    // Fungsi menghasilkan opsi (6 pilihan)
+    function getAllMeaningsInRoom(roomKey) {
+        return allData[roomKey].map(item => item.m);
+    }
+    function getDistractors(correct, allMeanings, count=5) {
+        let candidates = allMeanings.filter(m => m !== correct);
+        let unique = [...new Map(candidates.map(m=>[m,m])).values()];
+        if(unique.length < count) unique.push("Benda lain", "Perabot", "Barang rumah");
+        for(let i=unique.length-1;i>0;i--){
+            const j = Math.floor(Math.random()*(i+1));
+            [unique[i], unique[j]] = [unique[j], unique[i]];
+        }
+        return unique.slice(0,count);
+    }
+    function generateOptions(correctMeaning, roomKey) {
+        let allMeanings = getAllMeaningsInRoom(roomKey);
+        let dists = getDistractors(correctMeaning, allMeanings, 5);
+        let opts = [correctMeaning, ...dists];
+        for(let i=opts.length-1;i>0;i--){
+            const j = Math.floor(Math.random()*(i+1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+        return opts;
+    }
+
+    // render soal (mulai timer baru)
+    function renderCurrentQuestion() {
+        if (!currentQuestions.length) return;
+        const q = currentQuestions[currentIndex];
+        hanziEl.innerText = q.h;
+        pinyinEl.innerText = q.p;
+        const options = generateOptions(q.m, currentRoom);
+        optionsContainer.innerHTML = "";
+        options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.addEventListener("click", () => {
+                if (!canAnswer || !gameActive) return;
+                handleAnswer(opt, q.m, btn);
+            });
+            optionsContainer.appendChild(btn);
+        });
+        progressTextSpan.innerText = `Soal ${currentIndex+1} / ${totalQuestions}`;
+        // mulai timer setelah render
+        startTimer();
+    }
+
+    // Proses jawaban
+    function handleAnswer(selected, correctMeaning, btnElem) {
+        if (!canAnswer) return;
+        const isCorrect = (selected === correctMeaning);
+        if (isCorrect) {
+            // jawaban benar
+            canAnswer = false;
+            stopTimer();
+            correctCount++;
+            btnElem.style.backgroundColor = "#c8e6d9";
+            setTimeout(() => {
+                // lanjut ke soal berikutnya
+                currentIndex++;
+                if (currentIndex >= totalQuestions) {
+                    // SELESAI SEMUA SOAL -> TAMPILKAN LAPORAN
+                    finishGame();
+                } else {
+                    renderCurrentQuestion();
+                    canAnswer = true;
+                }
+            }, 280);
+        } else {
+            // SALAH -> reset level
+            canAnswer = false;
+            stopTimer();
+            showFloatingMessage("❌ Jawaban salah! Level dimulai ulang.", true);
+            setTimeout(() => {
+                resetCurrentLevel(true);
+                canAnswer = true;
+            }, 800);
+        }
+    }
+
+    // Reset level karena salah / timeout / manual reset
+    function resetCurrentLevel(isErrorReset = true) {
+        if (!gameActive) return;
+        stopTimer();
+        // ambil data ruangan, acak urutan, reset index, correctCount = 0
+        const roomData = allData[currentRoom];
+        if (!roomData.length) return;
+        currentQuestions = [...roomData];
+        for (let i = currentQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+        }
+        totalQuestions = currentQuestions.length;
+        currentIndex = 0;
+        correctCount = 0;
+        gameActive = true;
+        canAnswer = true;
+        // sembunyikan laporan jika ada
+        completeDiv.style.display = "none";
+        quizAreaDiv.style.display = "block";
+        completeDiv.innerHTML = "";
+        renderCurrentQuestion();
+    }
+
+    // FINISH GAME: tampilkan laporan jumlah benar & persentase
+    function finishGame() {
+        stopTimer();
+        gameActive = false;
+        canAnswer = false;
+        const total = totalQuestions;
+        const benar = correctCount;
+        const persen = total > 0 ? ((benar / total) * 100).toFixed(1) : 0;
+        // sembunyikan area pertanyaan, tampilkan laporan
+        quizAreaDiv.style.display = "none";
+        completeDiv.style.display = "block";
+        completeDiv.innerHTML = `
+            <div class="report-card">
+                <h3>📋 LAPORAN AKHIR</h3>
+                <p><strong>👤 Pemain:</strong> ${playerName}</p>
+                <p><strong>🏠 Ruangan:</strong> ${currentRoom.replace(/_/g,' ').toUpperCase()}</p>
+                <p><strong>✅ Jawaban Benar:</strong> ${benar} dari ${total}</p>
+                <p><strong>🎯 Persentase Skor:</strong> ${persen}%</p>
+                <button id="playAgainBtn" class="btn-newgame">🎮 Main Lagi (Ruangan sama)</button>
+                <button id="changeRoomBtn" class="btn-newgame" style="background:#b87333;">🔄 Ganti Ruangan</button>
+            </div>
+        `;
+        const playAgain = document.getElementById("playAgainBtn");
+        const changeRoom = document.getElementById("changeRoomBtn");
+        if(playAgain) playAgain.onclick = () => { resetCurrentLevel(false); quizAreaDiv.style.display = "block"; };
+        if(changeRoom) changeRoom.onclick = () => { /* trigger tab aktif pertama? biar user pilih tab */ resetCurrentLevel(false); quizAreaDiv.style.display = "block"; showFloatingMessage("Pilih ruangan lain di tab atas", false); };
+    }
+
+    // ganti ruangan (dari tab)
+    function switchRoom(roomKey) {
+        if (currentRoom === roomKey && currentQuestions.length>0) return;
+        stopTimer();
+        currentRoom = roomKey;
+        const roomData = allData[currentRoom];
+        if (roomData.length) {
+            currentQuestions = [...roomData];
+            for (let i = currentQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+            }
+            totalQuestions = currentQuestions.length;
+            currentIndex = 0;
+            correctCount = 0;
+            gameActive = true;
+            canAnswer = true;
+            completeDiv.style.display = "none";
+            quizAreaDiv.style.display = "block";
+            renderCurrentQuestion();
+        }
+    }
+
+    // inisialisasi tab
+    function initTabs() {
+        const tabs = document.querySelectorAll(".tab");
+        tabs.forEach(tab => {
+            tab.addEventListener("click", (e) => {
+                const room = tab.getAttribute("data-room");
+                if (!room) return;
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                switchRoom(room);
+            });
+        });
+    }
+
+    // Event manual reset
+    manualResetBtn.addEventListener("click", () => {
+        if (!gameActive) return;
+        stopTimer();
+        resetCurrentLevel(false);
+        showFloatingMessage("Level diacak dan dimulai ulang", false);
+    });
+
+    // START GAME setelah input nama
+    document.getElementById("startGameBtn").addEventListener("click", () => {
+        const nameInput = document.getElementById("playerNameInput").value.trim();
+        if (nameInput === "") {
+            alert("Masukkan nama terlebih dahulu!");
+            return;
+        }
+        playerName = nameInput;
+        playerNameSpan.innerText = `Pemain: ${playerName}`;
+        nameModal.style.display = "none";
+        gameAppDiv.style.display = "block";
+        // inisialisasi game pertama kali: ruang tamu default
+        currentRoom = "ruang_tamu";
+        const initialData = allData.ruang_tamu;
+        currentQuestions = [...initialData];
+        for (let i = currentQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+        }
+        totalQuestions = currentQuestions.length;
+        currentIndex = 0;
+        correctCount = 0;
+        gameActive = true;
+        canAnswer = true;
+        renderCurrentQuestion();
+        initTabs();
+        // set active tab pertama
+        document.querySelectorAll(".tab")[0].classList.add("active");
+    });
+</script>
+</body>
+</html>
